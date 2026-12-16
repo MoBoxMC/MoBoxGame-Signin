@@ -1,0 +1,141 @@
+# MoBoxGame-Signin 消息文件
+# 本文件仅在首次启动时释放，后续不会覆盖已有内容。
+# 所有玩家可见文本均在此维护，支持 & 颜色代码与命名占位符。
+# 修改后执行 /signinadmin reload 即可热重载。
+
+prefix: "&b[墨盒次元] &r"
+
+general:
+  player-only: "&c这个命令只能由玩家执行。"
+  no-permission: "&c你没有执行这个操作的权限。"
+  player-not-found: "&c找不到玩家：&f{player}"
+  database-busy: "&e签到服务正在处理中，请稍后再试。"
+  database-error: "&c签到数据库暂时不可用，请联系管理员查看控制台日志。"
+  internal-error: "&c发生内部错误，请联系管理员查看控制台日志。"
+  reload-success: "&a签到配置、奖励与消息已重新加载。"
+  reload-failed: "&c签到配置重载失败，请检查文件名、配置项和控制台日志。"
+  reload-note: "&7数据库路径、SQLite 超时、异步队列和 messages.file 修改后需要重启服务器。"
+  unknown-subcommand: "&c未知子命令：&f{value}"
+
+command:
+  usage: "&e用法：&f/signin [玩家]"
+  admin-usage:
+    - "&b===== 每日签到管理命令 ====="
+    - "&f/signinadmin reload &7- 重载配置、奖励与消息"
+    - "&f/signinadmin reset <玩家> &7- 清除玩家签到与领取记录"
+    - "&f/signinadmin status [玩家] &7- 查看数据库或玩家签到状态"
+  viewing-other: "&7正在以只读模式查看 &f{player} &7的签到状态。"
+
+player:
+  already-signed: "&e今天已经签到过了，当前连续签到 &f{streak} &e天，累计 &f{total} &e天。"
+  claim-success: "&a签到成功！连续签到 &f{streak} &a天，累计签到 &f{total} &a天。"
+  claim-busy: "&e你的签到请求正在处理中，请稍候。"
+  claim-delivery-warning: "&e签到已记录，但部分奖励发放异常，请联系管理员查看控制台日志。"
+  view-only: "&e当前为只读查看模式，不能领取奖励。"
+
+reward:
+  daily: "&a每日基础奖励已发放：&f{reward}"
+  streak: "&a连续签到第 &f{day} &a天奖励已发放：&f{reward}"
+  milestone: "&e达成连续签到 &f{day} &e天里程碑：&f{reward}"
+  summary:
+    item: "&f{item} &7x{amount}"
+    commands: "&f{count} &7条命令"
+    economy-commands: "&f{count} &7条经济命令"
+    separator: "&7、"
+    none: "&7无额外物品或命令"
+
+admin:
+  reset-success: "&a已重置 &f{player} &a的签到、连续天数与全部领取记录。"
+  reset-empty: "&e玩家 &f{player} &e当前没有签到记录。"
+  status:
+    database-header: "&b===== 每日签到服务状态 ====="
+    ready-yes: "&a是"
+    ready-no: "&c否"
+    database-line: "&7数据库：&f{database} &7| 已就绪：&f{ready}"
+    stats-line: "&7玩家记录：&f{players} &7| 今日已签到：&f{today_signed} &7| 待处理：&f{pending_claims} &7| 发放异常：&f{failed_claims}"
+    player-header: "&b===== 玩家签到状态：&f{player} &b====="
+    player-line: "&7连续签到：&f{streak} &7天 | 累计签到：&f{total} &7天 | 今日：&f{today_status}"
+    claim-line: "&7最后签到：&f{last_date} &7| 当前周期：&f{cycle} &7| 待处理：&f{pending_claims} &7| 发放异常：&f{failed_claims}"
+    today-signed: "&a已签到"
+    today-unsigned: "&e未签到"
+    never-signed: "&7从未签到"
+
+gui:
+  title: "&b每日签到 &8- &f{player}"
+  status:
+    today-signed: "&a今日已签到"
+    today-unsigned: "&e今日未签到"
+    item-name: "&b签到状态"
+    lore:
+      - "&7玩家：&f{player}"
+      - "&7今日状态：&f{today_status}"
+      - "&7连续签到：&f{streak} &7天"
+      - "&7累计签到：&f{total} &7天"
+      - "&7时区：&f{time_zone}"
+      - "&7每日重置点：&f{reset_time}"
+      - "&7下次重置：&f{next_reset}"
+  streak:
+    item-name: "&e连续签到"
+    lore:
+      - "&7当前连续：&f{streak} &7天"
+      - "&7今日签到后：&f{next_streak} &7天"
+  total:
+    item-name: "&d累计签到"
+    lore:
+      - "&7累计签到次数：&f{total} &7天"
+      - "&7当前周期：&f{cycle}"
+  base:
+    item-name: "&b每日基础奖励 &7- &f{reward_name}"
+    empty-name: "&7每日基础奖励 &8(未配置)"
+    claimed-lore:
+      - "&7状态：&a今日已领取"
+      - "&7奖励：&f{reward_summary}"
+    claimable-lore:
+      - "&7状态：&e今日可领取"
+      - "&7奖励：&f{reward_summary}"
+      - "&a点击下方按钮签到领取"
+    locked-lore:
+      - "&7状态：&8当前不可领取"
+      - "&7奖励：&f{reward_summary}"
+  cycle:
+    item-name: "&e周期第 {day} 天 &7- &f{reward_name}"
+    empty-name: "&7周期第 {day} 天 &8(无奖励)"
+    claimed-lore:
+      - "&7状态：&a已签到领取"
+      - "&7奖励：&f{reward_summary}"
+    claimable-lore:
+      - "&7状态：&e今日可领取"
+      - "&7奖励：&f{reward_summary}"
+      - "&a点击下方按钮签到领取"
+    locked-lore:
+      - "&7状态：&8尚未达成"
+      - "&7奖励：&f{reward_summary}"
+    empty-lore:
+      - "&7当天没有配置周期奖励。"
+  milestone:
+    item-name: "&6连续 {day} 天里程碑 &7- &f{reward_name}"
+    claimed-lore:
+      - "&7状态：&a已领取"
+      - "&7奖励：&f{reward_summary}"
+    claimable-lore:
+      - "&7状态：&e今日签到可达成"
+      - "&7奖励：&f{reward_summary}"
+      - "&a点击下方按钮签到领取"
+    locked-lore:
+      - "&7状态：&8尚未达成"
+      - "&7奖励：&f{reward_summary}"
+    pending-next-lore:
+      - "&7状态：&e下次签到时补发"
+      - "&7奖励：&f{reward_summary}"
+  claim-button:
+    claimable-name: "&a点击签到领取"
+    claimable-lore:
+      - "&7领取今日奖励并延续连续签到"
+      - "&7签到后连续天数：&f{next_streak} &7天"
+    claimed-name: "&7今日已签到"
+    claimed-lore:
+      - "&7今日奖励已经领取，明天再来吧。"
+    view-only-name: "&e只读查看模式"
+    view-only-lore:
+      - "&7管理员正在查看该玩家的签到状态。"
+      - "&7只有玩家本人可以领取奖励。"

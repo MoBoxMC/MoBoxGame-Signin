@@ -1,0 +1,216 @@
+# MoBoxGame-Signin 配置文件
+# 本文件仅在首次启动时释放，后续升级不会覆盖已有内容。
+# 未知配置键会保留在文件中，但本版本不会读取。
+# 修改本文件后，除标注“需要重启”的项目外，可执行 /signinadmin reload 热重载。
+
+# 配置文件结构版本。当前固定为 1，请勿直接改成未支持的版本。
+config-version: 1
+
+# 消息文件配置
+messages:
+  # 相对于插件数据目录的消息文件名；修改后需要重启服务器。
+  file: "messages.yml"
+
+# 本地 SQLite 数据库配置
+database:
+  # 相对于插件数据目录的数据库路径；不能使用绝对路径或越出数据目录。
+  # 默认即 plugins/MoBoxGame-Signin/data/signin.db。修改后需要重启服务器。
+  path: "data/signin.db"
+  # SQLite 等待写锁的最长时间，单位毫秒，范围 1000-60000。
+  # 修改后需要重启服务器。
+  busy-timeout-millis: 5000
+
+# 异步数据库队列配置
+async:
+  # 数据库任务队列上限，范围 16-65536；队列满时新请求会提示稍后再试。
+  # 修改后需要重启服务器。
+  queue-capacity: 512
+  # 关服时等待已提交数据库任务完成的最长时间，单位毫秒，范围 500-60000。
+  # 修改后需要重启服务器。
+  shutdown-timeout-millis: 5000
+
+# 签到日期与重置点配置
+time:
+  # 签到日期使用的时区，使用 Java 时区 ID；默认 Asia/Shanghai。
+  # 修改后可热重载，但跨日边界会立即按新时区计算。
+  time-zone: "Asia/Shanghai"
+  # 每日重置时间，格式 HH:mm，按 24 小时制；默认 00:00。
+  # 重置点之前仍算前一天，到达重置点后算新的一天。
+  # 修改后可热重载。
+  reset-time: "00:00"
+
+# 签到奖励配置
+# 每次签到都会发放 base 基础奖励，并按连续天数发放周期奖励和里程碑奖励。
+# 里程碑奖励为每位玩家终身一次；连续签到周期奖励每个周期重复。
+rewards:
+  # 连续签到周期天数，范围 1-54；修改后需要保证 gui.slots.cycle 槽位数量足够。
+  cycle-length: 7
+
+  # 每日基础奖励：每次成功签到都会发放。
+  base:
+    enabled: true
+    display-name: "每日基础奖励"
+    icon: "CHEST"
+    # 奖励物品列表；material 使用 Spigot/Paper 现代 Material 名称，
+    # 例如 DIAMOND、IRON_INGOT，也支持 minecraft:diamond 写法。
+    # 每个物品支持 material、amount、name、lore、enchantments、unbreakable、glow。
+    items:
+      - material: "BREAD"
+        amount: 8
+        name: "&f生存补给面包"
+        lore:
+          - "&7每日签到基础补给"
+        enchantments: {}
+        unbreakable: false
+        glow: false
+    # 奖励命令由控制台逐条执行，不要在开头写斜杠。
+    # 可用占位符：{player}、{uuid}、{streak}、{total}、{day}、{cycle_day}、{cycle}、{date}。
+    # 示例：- "give {player} diamond 1"
+    commands: []
+    # 可选经济命令与普通命令一样由控制台执行，不硬编码 XConomy/Vault 方法。
+    # 示例：- "xconomy add {player} 100"
+    economy-commands: []
+    # 本次签到的每日基础奖励提示文案；留空时使用 messages.yml 的 reward.daily。
+    daily-message: "&a每日基础奖励已发放：&f{reward}"
+
+  # 周期内第 N 天奖励，键名必须为 1 到 cycle-length 的整数。
+  # 同一天在每个周期重复发放；缺失的天数视为当天没有周期奖励。
+  cycle:
+    "1":
+      enabled: true
+      display-name: "第 1 天奖励"
+      icon: "IRON_INGOT"
+      items:
+        - material: "IRON_INGOT"
+          amount: 2
+          name: "&f第 1 天补给"
+      commands: []
+      economy-commands: []
+      streak-message: "&a连续签到第 {day} 天奖励：&f{reward}"
+    "2":
+      enabled: true
+      display-name: "第 2 天奖励"
+      icon: "IRON_INGOT"
+      items:
+        - material: "IRON_INGOT"
+          amount: 3
+          name: "&f第 2 天补给"
+      commands: []
+      economy-commands: []
+      streak-message: "&a连续签到第 {day} 天奖励：&f{reward}"
+    "3":
+      enabled: true
+      display-name: "第 3 天奖励"
+      icon: "GOLD_INGOT"
+      items:
+        - material: "GOLD_INGOT"
+          amount: 1
+          name: "&6第 3 天补给"
+      commands: []
+      economy-commands: []
+      streak-message: "&a连续签到第 {day} 天奖励：&f{reward}"
+    "4":
+      enabled: true
+      display-name: "第 4 天奖励"
+      icon: "IRON_INGOT"
+      items:
+        - material: "IRON_INGOT"
+          amount: 6
+          name: "&f第 4 天补给"
+      commands: []
+      economy-commands: []
+      streak-message: "&a连续签到第 {day} 天奖励：&f{reward}"
+    "5":
+      enabled: true
+      display-name: "第 5 天奖励"
+      icon: "GOLD_INGOT"
+      items:
+        - material: "GOLD_INGOT"
+          amount: 2
+          name: "&6第 5 天补给"
+      commands: []
+      economy-commands: []
+      streak-message: "&a连续签到第 {day} 天奖励：&f{reward}"
+    "6":
+      enabled: true
+      display-name: "第 6 天奖励"
+      icon: "DIAMOND"
+      items:
+        - material: "DIAMOND"
+          amount: 1
+          name: "&b第 6 天补给"
+      commands: []
+      economy-commands: []
+      streak-message: "&a连续签到第 {day} 天奖励：&f{reward}"
+    "7":
+      enabled: true
+      display-name: "第 7 天大奖"
+      icon: "DIAMOND"
+      items:
+        - material: "DIAMOND"
+          amount: 3
+          name: "&b第 7 天大奖"
+      commands: []
+      economy-commands: []
+      streak-message: "&e连续签到第 {day} 天奖励：&f{reward}"
+
+  # 连续签到里程碑奖励，键名为累计连续签到天数阈值。
+  # 达到阈值时自动随当日签到发放一次，同一玩家每个里程碑终身只发一次。
+  milestones:
+    "7":
+      enabled: true
+      display-name: "七日里程碑"
+      icon: "NETHER_STAR"
+      items:
+        - material: "DIAMOND"
+          amount: 8
+          name: "&b七日里程碑礼包"
+      commands: []
+      economy-commands: []
+      streak-message: "&e达成连续签到 {day} 天里程碑：&f{reward}"
+    "14":
+      enabled: true
+      display-name: "十四日里程碑"
+      icon: "NETHER_STAR"
+      items:
+        - material: "GOLD_INGOT"
+          amount: 16
+          name: "&6十四日里程碑礼包"
+      commands: []
+      economy-commands: []
+      streak-message: "&e达成连续签到 {day} 天里程碑：&f{reward}"
+    "30":
+      enabled: true
+      display-name: "三十日里程碑"
+      icon: "BEACON"
+      items:
+        - material: "NETHERITE_INGOT"
+          amount: 1
+          name: "&d三十日里程碑礼包"
+      commands: []
+      economy-commands: []
+      streak-message: "&d达成连续签到 {day} 天里程碑：&f{reward}"
+
+# 玩家签到菜单配置
+gui:
+  # 菜单大小，只允许 27 或 54；修改后重载只影响之后打开的菜单。
+  size: 54
+  # 菜单标题，支持 & 颜色代码和 {player}、{viewer} 占位符。
+  title: "&b每日签到 &8- &f{player}"
+  # 空白槽位填充物
+  filler:
+    enabled: true
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+  # 各功能物品槽位与周期/里程碑奖励槽位。
+  # 所有槽位必须在 0 到 size-1 之间且不能重复。
+  # cycle 槽位数量必须不少于 rewards.cycle-length；
+  # milestones 槽位数量必须不少于已启用的里程碑数量。
+  slots:
+    status: 4
+    base: 2
+    streak: 0
+    total: 8
+    claim-button: 49
+    cycle: [10, 11, 12, 13, 14, 15, 16]
+    milestones: [28, 29, 30]

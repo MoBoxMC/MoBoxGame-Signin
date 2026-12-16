@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21']
+    steps:
+      - name: Checkout Signin
+        uses: actions/checkout@v4
+
+      - name: Checkout MoBoxGame-Lib
+        uses: actions/checkout@v4
+        with:
+          repository: MoBoxMC/MoBoxGame-Lib
+          path: dependencies/MoBoxGame-Lib
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Install MoBoxGame-Lib
+        run: mvn -B -f dependencies/MoBoxGame-Lib/pom.xml install
+
+      - name: Build, test, and verify JAR
+        run: |
+          chmod +x mvnw scripts/verify-jar.sh
+          ./mvnw -B clean verify
+          ./scripts/verify-jar.sh target/MoBoxGame-Signin.jar
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-jdk${{ matrix.java }}
+          path: target/surefire-reports/**
+          if-no-files-found: ignore
+
+      - name: Upload plugin JAR
+        if: matrix.java == '17'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoBoxGame-Signin
+          path: target/MoBoxGame-Signin.jar
