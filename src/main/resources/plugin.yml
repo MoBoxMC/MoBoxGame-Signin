@@ -1,12 +1,12 @@
 name: MoBoxGame-Signin
 main: org.moboxmc.MoBoxGame.Signin.MoBoxGameSignin
-version: 0.1.0-SNAPSHOT
-api-version: '26.3'
+version: 0.1.0
+api-version: '1.13'
 description: MoBoxGame 生存大服本地 SQLite 每日签到插件
 author: MoBoxMC
 website: https://github.com/MoBoxMC/MoBoxGame-Signin
 load: POSTWORLD
-softdepend: [MoBoxGame-Lib]
+softdepend: [MoBoxGame-Lib, MoBoxGame-Menu]
 
 commands:
   signin:

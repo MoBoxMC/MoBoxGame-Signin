@@ -2,7 +2,6 @@ package org.moboxmc.MoBoxGame.Signin.Service;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
@@ -18,6 +17,7 @@ import org.moboxmc.MoBoxGame.Signin.Model.ClaimGrant;
 import org.moboxmc.MoBoxGame.Signin.Util.RewardSummaryUtil;
 import org.moboxmc.MoBoxGame.Signin.Util.TextUtil;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -128,7 +128,7 @@ public final class RewardDeliveryService {
             }
             meta.addEnchant(enchantment,entry.getValue().intValue(),true);
         }
-        meta.setUnbreakable(definition.isUnbreakable());
+        applyUnbreakable(meta,definition.isUnbreakable());
         if (definition.isGlow()) {
             Enchantment glow = resolveEnchantment("minecraft:unbreaking");
             if (glow != null) {
@@ -144,15 +144,42 @@ public final class RewardDeliveryService {
         return item;
     }
 
+    private void applyUnbreakable(ItemMeta meta,boolean unbreakable) {
+        try {
+            Method method = ItemMeta.class.getMethod("setUnbreakable",boolean.class);
+            method.invoke(meta,Boolean.valueOf(unbreakable));
+        } catch (Throwable throwable) {
+            if (unbreakable) {
+                runtimeBridge.warn("当前服务端不支持 ItemMeta#setUnbreakable，物品保持普通耐久");
+            }
+        }
+    }
+
     private static Enchantment resolveEnchantment(String key) {
         if (key == null || key.trim().isEmpty()) {
             return null;
         }
-        NamespacedKey namespacedKey = NamespacedKey.fromString(key.trim());
-        if (namespacedKey == null) {
-            return null;
+        String normalized = key.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!normalized.contains(":")) {
+            normalized = "minecraft:" + normalized;
         }
-        return Enchantment.getByKey(namespacedKey);
+        try {
+            Class<?> namespacedKeyClass = Class.forName("org.bukkit.NamespacedKey");
+            Method fromString = namespacedKeyClass.getMethod("fromString",String.class);
+            Object namespacedKey = fromString.invoke(null,normalized);
+            if (namespacedKey != null) {
+                Method getByKey = Enchantment.class.getMethod("getByKey",namespacedKeyClass);
+                Object enchantment = getByKey.invoke(null,namespacedKey);
+                if (enchantment instanceof Enchantment) {
+                    return (Enchantment) enchantment;
+                }
+            }
+        } catch (Throwable ignored) {
+            //1.8.8 没有 NamespacedKey，回退到稳定旧名称。
+        }
+        String legacyName = normalized.substring(normalized.indexOf(':') + 1)
+                .replace('-','_').toUpperCase(java.util.Locale.ROOT);
+        return Enchantment.getByName(legacyName);
     }
 
     private boolean dispatchCommands(Player player,List<String> source,Map<String,Object> placeholders,

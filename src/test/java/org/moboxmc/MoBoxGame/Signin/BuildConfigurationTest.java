@@ -19,6 +19,7 @@ public class BuildConfigurationTest {
         assertTrue(pom.contains("sqlite-jdbc"));
         assertTrue(pom.contains("maven-dependency-plugin"));
         assertTrue(pom.contains("MoBoxGame-Lib-Spigot"));
+        assertTrue(pom.contains("MoBoxGame-Menu"));
         assertTrue(pom.contains("<scope>provided</scope>"));
         assertTrue(pom.contains("<version>[17,)</version>"));
     }
@@ -30,6 +31,8 @@ public class BuildConfigurationTest {
         assertTrue(build.contains("clean verify"));
         assertTrue(build.contains("verify-jar.sh"));
         assertTrue(build.contains("MoBoxGame-Lib"));
+        assertTrue(build.contains("MoBoxGame-Menu"));
+        assertTrue(build.contains("dependencies/MoBoxGame-Menu/pom.xml install"));
         String release = read(".github/workflows/release.yml");
         assertTrue(release.contains("'v*'"));
         assertTrue(release.contains("SHA256SUMS.txt"));
@@ -42,8 +45,11 @@ public class BuildConfigurationTest {
         assertTrue(script.contains("moboxgame/signin/lib/sqlite-jdbc-3.34.0.jar"));
         assertTrue(script.contains("^org/sqlite/"));
         assertTrue(script.contains("^org/bukkit/"));
+        assertTrue(script.contains("^org/moboxmc/MoBoxGame/Menu/"));
         assertTrue(script.contains("major version"));
         assertTrue(script.contains("embedded SQLite classes"));
+        assertTrue(!Files.exists(Paths.get("src/main/java/org/moboxmc/MoBoxGame/Signin/Menu/SigninMenuHolder.java")));
+        assertTrue(!Files.exists(Paths.get("src/main/java/org/moboxmc/MoBoxGame/Signin/Listener/SigninMenuListener.java")));
     }
 
     private static String read(String relative) throws Exception {

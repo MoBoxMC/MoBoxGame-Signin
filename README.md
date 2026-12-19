@@ -10,20 +10,21 @@
 - 奖励支持物品、控制台命令和可选经济命令。
 - 玩家菜单 `/signin`（别名 `/qd`），支持 27 格或 54 格布局。
 - 管理员可重载配置、重置玩家记录、查看数据库与玩家状态。
-- 可选接入 `MoBoxGame-Lib` 的全局消息前缀和统一日志；未安装时也可独立运行。
+- GUI 使用 `MoBoxGame-Menu` 的统一会话、点击、拖拽与跨版本材质适配。
+- `MoBoxGame-Lib` 提供共享日志与全局消息前缀；Lib 或 Menu 缺失时签到数据和管理命令仍可加载，但 GUI 会明确禁用并提示。
 
 ## 安装
 
 ### 环境要求
 
-- Paper 26.3（仅部署在生存大服）。
+- Paper 1.8.8 或 Paper 26.3（仅部署在生存大服）。
 - 一个可写的插件数据目录。
-- 可选：`MoBoxGame-Lib` 共享插件。安装后可沿用统一日志与全局消息前缀。
+- `MoBoxGame-Lib` 与 `MoBoxGame-Menu`：使用签到 GUI 时必须安装并启用。
 
 ### 安装步骤
 
 1. 将 `MoBoxGame-Signin.jar` 放入生存大服 `plugins` 目录。
-2. 如需使用共享日志和全局消息前缀，同时安装 `MoBoxGame-Lib`。
+2. 将 `MoBoxGame-Lib-Spigot.jar` 与 `MoBoxGame-Menu.jar` 放入同一 `plugins` 目录。
 3. 启动服务器，插件会释放默认文件：
 
 ```text
@@ -135,7 +136,8 @@ rewards:
 | --- | --- |
 | `enabled` | `false` 时不发放该奖励，菜单中也按空奖励显示 |
 | `display-name` | 奖励展示名称，支持 `&` 颜色代码 |
-| `icon` | 菜单图标材质，例如 `CHEST`、`DIAMOND`、`NETHER_STAR` |
+| `icon` | 菜单图标材质，例如 `CHEST`、`DIAMOND`、`NETHER_STAR`；由 Menu 统一适配新旧版本 |
+| `icon-data` | 可选旧版 data 值，例如彩色玻璃图标配合 `STAINED_GLASS_PANE` 使用 |
 | `items` | 奖励物品列表，可为空 |
 | `commands` | 普通控制台命令列表，可为空 |
 | `economy-commands` | 可选经济命令列表，与普通命令一样由控制台执行，可为空 |
@@ -208,7 +210,8 @@ gui:
   title: "&b每日签到 &8- &f{player}"
   filler:
     enabled: true
-    material: "GRAY_STAINED_GLASS_PANE"
+    material: "STAINED_GLASS_PANE"
+    data: 7
     name: " "
   slots:
     status: 4
@@ -216,13 +219,16 @@ gui:
     streak: 0
     total: 8
     claim-button: 49
+    back-button: 45
     cycle: [10, 11, 12, 13, 14, 15, 16]
     milestones: [28, 29, 30]
 ```
 
 - `size` 只允许 `27` 或 `54`。
 - `title` 支持 `&` 颜色代码以及 `{player}`、`{viewer}` 占位符。
-- 所有槽位必须在菜单范围内且不能重复。
+- 所有槽位必须在菜单范围内且不能重复；`back-button` 可设为 `-1` 隐藏。
+- 返回按钮由 `MoBoxGame-Menu` 的返回栈处理：有上级菜单时返回，没有上级时关闭。
+- 顶层点击、拖拽、Shift 点击和数字键交互由 Menu 统一保护。
 - `cycle` 槽位数量必须不少于 `rewards.cycle-length`。
 - `milestones` 槽位数量必须不少于启用的里程碑数量。
 - 菜单展示今日状态、连续/累计天数、每日基础奖励、周期各天奖励和里程碑奖励状态。
@@ -239,7 +245,7 @@ gui:
 | `/signinadmin status` | 查看 SQLite 服务状态与领取记录统计 | `moboxgame.signin.admin.status` |
 | `/signinadmin status <玩家>` | 查看指定玩家签到状态 | `moboxgame.signin.admin.status` |
 
-命令和子命令均提供 Tab 补全。管理权限只按权限节点判断，不使用 OP 兜底。
+命令和子命令均提供 Tab 补全。管理权限只按权限节点判断，不使用 OP 兜底。打开 GUI 还需要 `moboxgame.menu.use` 或 `moboxgame.menu.admin` 权限。
 
 ## 权限
 
@@ -250,6 +256,8 @@ gui:
 | `moboxgame.signin.admin.reload` | `op` | 允许 `/signinadmin reload` |
 | `moboxgame.signin.admin.reset` | `op` | 允许 `/signinadmin reset <玩家>` |
 | `moboxgame.signin.admin.status` | `op` | 允许查看其他玩家状态与数据库状态 |
+| `moboxgame.menu.use` | `true` | Menu 提供的通用菜单使用权限 |
+| `moboxgame.menu.admin` | `op` | Menu 提供的通用菜单管理权限，也可用于打开 GUI |
 
 建议通过 LuckPerms 统一维护权限。已通过父节点以外的单独子节点授权时，可只授予实际需要的子节点。
 
@@ -260,7 +268,8 @@ gui:
 - 奖励配置与奖励提示文案
 - 周期天数
 - 时区与每日重置点
-- 菜单大小、标题、槽位与展示文本
+- 菜单大小、标题、槽位、填充物与返回按钮
+- 会注销并重新注册 MenuProvider；已打开的旧签到菜单会被关闭，之后重新打开使用新配置
 - `messages.yml` 中的全部玩家可见文本
 
 以下修改需要重启服务器后生效：
@@ -283,9 +292,9 @@ gui:
 
 在 `/signinadmin reload` 后立即生效。跨日边界会按新设置重新计算，请避免在接近重置点时频繁切换时区或重置点。
 
-### 没有安装 MoBoxGame-Lib 可以使用吗？
+### 没有安装 MoBoxGame-Lib 或 MoBoxGame-Menu 会怎样？
 
-可以。插件会使用本地消息前缀和自身日志实现。安装并启用 `MoBoxGame-Lib` 后，会自动使用共享日志与 Lib 的全局消息前缀。
+插件核心数据、命令和管理功能仍会加载；如果没有安装并启用 Menu，签到 GUI 会被明确禁用，`/signin` 会提示菜单不可用，控制台会记录具体原因。Lib 缺失时回退到本地日志与消息前缀。
 
 ### 背包满了奖励会丢失吗？
 

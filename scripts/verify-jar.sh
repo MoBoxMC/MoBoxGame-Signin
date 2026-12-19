@@ -23,6 +23,7 @@ for forbidden in \
   '^org/bukkit/' \
   '^org/yaml/snakeyaml/' \
   '^org/moboxmc/MoBoxGame/Lib/' \
+  '^org/moboxmc/MoBoxGame/Menu/' \
   '^org/moboxmc/MoBoxGame/Level/' \
   '^org/moboxmc/MoBoxGame/Points/' \
   '^org/sqlite/'; do

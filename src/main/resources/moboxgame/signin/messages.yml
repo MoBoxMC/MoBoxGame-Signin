@@ -5,6 +5,13 @@
 
 prefix: "&b[墨盒次元] &r"
 
+menu:
+  unavailable: "&c签到菜单暂不可用：请安装并启用 MoBoxGame-Menu，或查看控制台日志。"
+  permission: "&c你需要 moboxgame.menu.use 或 moboxgame.menu.admin 权限才能打开签到菜单。"
+  open-failed: "&c签到菜单打开失败，请查看控制台日志。"
+  refresh-failed: "&e签到已处理，但菜单刷新失败，请重新执行 /signin。"
+  invalid-session: "&c签到会话已失效，请重新执行 /signin。"
+  expired: "&e该签到菜单会话已被新的菜单替换。"
 general:
   player-only: "&c这个命令只能由玩家执行。"
   no-permission: "&c你没有执行这个操作的权限。"
@@ -139,3 +146,8 @@ gui:
     view-only-lore:
       - "&7管理员正在查看该玩家的签到状态。"
       - "&7只有玩家本人可以领取奖励。"
+
+  back-button:
+    name: "&e返回"
+    lore:
+      - "&7返回上一级菜单；没有上级时关闭。"

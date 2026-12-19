@@ -1,7 +1,5 @@
 package org.moboxmc.MoBoxGame.Signin.Config;
 
-import org.bukkit.Material;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -13,20 +11,23 @@ public final class RewardDefinition {
     private final String key;
     private final boolean enabled;
     private final String displayName;
-    private final Material icon;
+    private final String iconMaterialName;
+    private final int iconData;
     private final List<RewardItemDefinition> items;
     private final List<String> commands;
     private final List<String> economyCommands;
     private final List<String> allCommands;
     private final String message;
 
-    public RewardDefinition(String key,boolean enabled,String displayName,Material icon,
-                            List<RewardItemDefinition> items,List<String> commands,
+    public RewardDefinition(String key,boolean enabled,String displayName,String iconMaterialName,
+                            int iconData,List<RewardItemDefinition> items,List<String> commands,
                             List<String> economyCommands,String message) {
         this.key = key == null ? "" : key;
         this.enabled = enabled;
         this.displayName = displayName == null || displayName.trim().isEmpty() ? this.key : displayName;
-        this.icon = icon;
+        this.iconMaterialName = iconMaterialName == null || iconMaterialName.trim().isEmpty()
+                ? "CHEST" : iconMaterialName.trim().toUpperCase(java.util.Locale.ROOT);
+        this.iconData = Math.max(0,iconData);
         this.items = Collections.unmodifiableList(new ArrayList<RewardItemDefinition>(
                 items == null ? Collections.<RewardItemDefinition>emptyList() : items));
         this.commands = Collections.unmodifiableList(new ArrayList<String>(
@@ -52,8 +53,12 @@ public final class RewardDefinition {
         return displayName;
     }
 
-    public Material getIcon() {
-        return icon;
+    public String getIconMaterialName() {
+        return iconMaterialName;
+    }
+
+    public int getIconData() {
+        return iconData;
     }
 
     public List<RewardItemDefinition> getItems() {

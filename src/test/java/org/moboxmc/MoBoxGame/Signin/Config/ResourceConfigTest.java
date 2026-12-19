@@ -21,17 +21,18 @@ import static org.junit.Assert.fail;
 public class ResourceConfigTest {
 
     @Test
-    public void pluginDescriptorDeclaresCommandsPermissionsAndOptionalLib() throws Exception {
+    public void pluginDescriptorDeclaresCommandsPermissionsAndFrameworkDependencies() throws Exception {
         @SuppressWarnings("unchecked")
         Map<String,Object> plugin = (Map<String,Object>) new Yaml().load(
                 TestFixtures.resourceText("plugin.yml"));
         assertEquals("MoBoxGame-Signin",plugin.get("name"));
         assertEquals("org.moboxmc.MoBoxGame.Signin.MoBoxGameSignin",plugin.get("main"));
-        assertEquals("0.1.0-SNAPSHOT",plugin.get("version"));
-        assertEquals("26.3",plugin.get("api-version"));
+        assertEquals("0.1.0",plugin.get("version"));
+        assertEquals("1.13",plugin.get("api-version"));
         @SuppressWarnings("unchecked")
         List<String> softdepend = (List<String>) plugin.get("softdepend");
         assertTrue(softdepend.contains("MoBoxGame-Lib"));
+        assertTrue(softdepend.contains("MoBoxGame-Menu"));
         assertFalse(plugin.containsKey("depend"));
 
         @SuppressWarnings("unchecked")
@@ -78,9 +79,13 @@ public class ResourceConfigTest {
         assertEquals(3,settings.getRewards().getEnabledMilestoneDays().size());
         assertEquals(54,settings.getGui().getSize());
         assertEquals(49,settings.getGui().getClaimSlot());
+        assertEquals(45,settings.getGui().getBackSlot());
+        assertEquals("STAINED_GLASS_PANE",settings.getGui().getFillerMaterialName());
+        assertEquals(7,settings.getGui().getFillerData());
         assertEquals(7,settings.getGui().getCycleSlots().size());
         assertEquals(3,settings.getGui().getMilestoneSlots().size());
         assertEquals("BREAD",settings.getRewards().getBase().getItems().get(0).getMaterial().name());
+        assertEquals("CHEST",settings.getRewards().getBase().getIconMaterialName());
     }
 
     @Test
@@ -120,6 +125,7 @@ public class ResourceConfigTest {
     public void invalidGuiSizeAndCycleSlotsAreRejected() throws Exception {
         String configText = TestFixtures.resourceText("moboxgame/signin/config.yml");
         assertConfigRejected(configText.replace("size: 54","size: 36"),"gui.size");
+        assertConfigRejected(configText.replace("back-button: 45","back-button: 49"),"gui.slots.back-button");
         assertConfigRejected(configText.replace("cycle: [10, 11, 12, 13, 14, 15, 16]",
                 "cycle: [10, 11]"),"gui.slots.cycle");
     }

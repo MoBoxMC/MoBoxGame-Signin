@@ -236,7 +236,14 @@ public final class ConfigLoader {
         if (displayName == null || displayName.trim().isEmpty()) {
             displayName = id;
         }
-        Material icon = parseItemMaterial(section.getString("icon","CHEST"),context + ".icon");
+        String icon = section.getString("icon","CHEST");
+        if (icon == null || icon.trim().isEmpty()) {
+            icon = "CHEST";
+        }
+        int iconData = section.getInt("icon-data",0);
+        if (iconData < 0 || iconData > 255) {
+            throw new ConfigException(context + ".icon-data 必须在 0 到 255 之间");
+        }
         List<RewardItemDefinition> items = parseItems(section,context);
         List<String> commands = readStringList(section,"commands",context + ".commands");
         List<String> economyCommands = readStringList(section,"economy-commands",context + ".economy-commands");
@@ -244,7 +251,7 @@ public final class ConfigLoader {
         if (message == null) {
             message = "";
         }
-        return new RewardDefinition(id,enabled,displayName,icon,items,commands,economyCommands,message);
+        return new RewardDefinition(id,enabled,displayName,icon,iconData,items,commands,economyCommands,message);
     }
 
     private static List<RewardItemDefinition> parseItems(ConfigurationSection section,String context) {

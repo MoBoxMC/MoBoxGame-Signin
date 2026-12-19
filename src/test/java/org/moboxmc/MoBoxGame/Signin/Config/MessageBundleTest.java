@@ -21,6 +21,8 @@ public class MessageBundleTest {
             "general.database-busy","general.database-error","general.internal-error",
             "general.reload-success","general.reload-failed","general.reload-note",
             "general.unknown-subcommand",
+            "menu.unavailable","menu.permission","menu.open-failed","menu.refresh-failed",
+            "menu.invalid-session","menu.expired",
             "command.usage","command.admin-usage","command.viewing-other",
             "player.already-signed","player.claim-success","player.claim-busy",
             "player.claim-delivery-warning","player.view-only",
@@ -44,7 +46,8 @@ public class MessageBundleTest {
             "gui.milestone.locked-lore","gui.milestone.pending-next-lore",
             "gui.claim-button.claimable-name","gui.claim-button.claimable-lore",
             "gui.claim-button.claimed-name","gui.claim-button.claimed-lore",
-            "gui.claim-button.view-only-name","gui.claim-button.view-only-lore"
+            "gui.claim-button.view-only-name","gui.claim-button.view-only-lore",
+            "gui.back-button.name","gui.back-button.lore"
     };
 
     @Test

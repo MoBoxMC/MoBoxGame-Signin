@@ -24,6 +24,12 @@ jobs:
           repository: MoBoxMC/MoBoxGame-Lib
           path: dependencies/MoBoxGame-Lib
 
+      - name: Checkout MoBoxGame-Menu
+        uses: actions/checkout@v4
+        with:
+          repository: MoBoxMC/MoBoxGame-Menu
+          path: dependencies/MoBoxGame-Menu
+
       - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
@@ -31,8 +37,10 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
-      - name: Install MoBoxGame-Lib
-        run: mvn -B -f dependencies/MoBoxGame-Lib/pom.xml install
+      - name: Install framework dependencies
+        run: |
+          mvn -B -f dependencies/MoBoxGame-Lib/pom.xml install
+          mvn -B -f dependencies/MoBoxGame-Menu/pom.xml install
 
       - name: Build, test, and verify JAR
         run: |

@@ -1,6 +1,5 @@
 package org.moboxmc.MoBoxGame.Signin.Config;
 
-import org.bukkit.Material;
 import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -12,34 +11,42 @@ import java.util.Set;
 
 /**
  * 签到菜单布局配置。
+ *
+ * 材质名称和 data 只保存原始配置，由 MoBoxGame-Menu 的 IconSpec/MaterialAdapter
+ * 按当前服务端版本统一解析。
  */
 public final class GuiSettings {
     private final int size;
     private final String title;
     private final boolean fillerEnabled;
-    private final Material fillerMaterial;
+    private final String fillerMaterialName;
+    private final int fillerData;
     private final String fillerName;
     private final int statusSlot;
     private final int baseSlot;
     private final int streakSlot;
     private final int totalSlot;
     private final int claimSlot;
+    private final int backSlot;
     private final List<Integer> cycleSlots;
     private final List<Integer> milestoneSlots;
 
-    private GuiSettings(int size,String title,boolean fillerEnabled,Material fillerMaterial,
-                        String fillerName,int statusSlot,int baseSlot,int streakSlot,int totalSlot,
-                        int claimSlot,List<Integer> cycleSlots,List<Integer> milestoneSlots) {
+    private GuiSettings(int size,String title,boolean fillerEnabled,String fillerMaterialName,
+                        int fillerData,String fillerName,int statusSlot,int baseSlot,int streakSlot,
+                        int totalSlot,int claimSlot,int backSlot,List<Integer> cycleSlots,
+                        List<Integer> milestoneSlots) {
         this.size = size;
         this.title = title;
         this.fillerEnabled = fillerEnabled;
-        this.fillerMaterial = fillerMaterial;
+        this.fillerMaterialName = fillerMaterialName;
+        this.fillerData = fillerData;
         this.fillerName = fillerName;
         this.statusSlot = statusSlot;
         this.baseSlot = baseSlot;
         this.streakSlot = streakSlot;
         this.totalSlot = totalSlot;
         this.claimSlot = claimSlot;
+        this.backSlot = backSlot;
         this.cycleSlots = Collections.unmodifiableList(new ArrayList<Integer>(cycleSlots));
         this.milestoneSlots = Collections.unmodifiableList(new ArrayList<Integer>(milestoneSlots));
     }
@@ -63,10 +70,13 @@ public final class GuiSettings {
 
         ConfigurationSection filler = gui.getConfigurationSection("filler");
         boolean fillerEnabled = filler != null && filler.getBoolean("enabled",true);
-        Material fillerMaterial = Material.matchMaterial("GRAY_STAINED_GLASS_PANE");
+        String fillerMaterialName = "STAINED_GLASS_PANE";
+        int fillerData = 7;
         String fillerName = " ";
         if (filler != null) {
-            fillerMaterial = parseMaterial(filler.getString("material","GRAY_STAINED_GLASS_PANE"),"gui.filler.material");
+            fillerMaterialName = readMaterialName(filler.getString("material","STAINED_GLASS_PANE"),
+                    "gui.filler.material");
+            fillerData = readData(filler.get("data"),7,"gui.filler.data");
             fillerName = filler.getString("name"," ");
             if (fillerName == null) {
                 fillerName = " ";
@@ -82,6 +92,7 @@ public final class GuiSettings {
         int streakSlot = readSlot(slots,"streak",size);
         int totalSlot = readSlot(slots,"total",size);
         int claimSlot = readSlot(slots,"claim-button",size);
+        int backSlot = readOptionalSlot(slots,"back-button",size,-1);
         List<Integer> cycleSlots = readSlotList(slots,"cycle",size);
         List<Integer> milestoneSlots = readSlotList(slots,"milestones",size);
         if (cycleSlots.size() < cycleLength) {
@@ -99,6 +110,9 @@ public final class GuiSettings {
         registerSlot(used,streakSlot,"gui.slots.streak");
         registerSlot(used,totalSlot,"gui.slots.total");
         registerSlot(used,claimSlot,"gui.slots.claim-button");
+        if (backSlot >= 0) {
+            registerSlot(used,backSlot,"gui.slots.back-button");
+        }
         for (int i = 0; i < cycleSlots.size(); i++) {
             registerSlot(used,cycleSlots.get(i).intValue(),"gui.slots.cycle[" + i + "]");
         }
@@ -106,8 +120,8 @@ public final class GuiSettings {
             registerSlot(used,milestoneSlots.get(i).intValue(),"gui.slots.milestones[" + i + "]");
         }
 
-        return new GuiSettings(size,title,fillerEnabled,fillerMaterial,fillerName,
-                statusSlot,baseSlot,streakSlot,totalSlot,claimSlot,cycleSlots,milestoneSlots);
+        return new GuiSettings(size,title,fillerEnabled,fillerMaterialName,fillerData,fillerName,
+                statusSlot,baseSlot,streakSlot,totalSlot,claimSlot,backSlot,cycleSlots,milestoneSlots);
     }
 
     private static int readSlot(ConfigurationSection slots,String key,int size) {
@@ -116,6 +130,19 @@ public final class GuiSettings {
             throw new ConfigException("缺少槽位配置：" + path);
         }
         int slot = toInt(slots.get(key),path);
+        validateSlot(slot,size,path);
+        return slot;
+    }
+
+    private static int readOptionalSlot(ConfigurationSection slots,String key,int size,int defaultValue) {
+        if (!slots.contains(key)) {
+            return defaultValue;
+        }
+        String path = "gui.slots." + key;
+        int slot = toInt(slots.get(key),path);
+        if (slot < 0) {
+            return -1;
+        }
         validateSlot(slot,size,path);
         return slot;
     }
@@ -138,6 +165,24 @@ public final class GuiSettings {
             result.add(Integer.valueOf(slot));
         }
         return result;
+    }
+
+    private static String readMaterialName(String raw,String path) {
+        if (raw == null || raw.trim().isEmpty()) {
+            throw new ConfigException(path + " 不能为空");
+        }
+        return raw.trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private static int readData(Object raw,int defaultValue,String path) {
+        if (raw == null) {
+            return defaultValue;
+        }
+        int data = toInt(raw,path);
+        if (data < 0 || data > 255) {
+            throw new ConfigException(path + " 必须在 0 到 255 之间，当前为 " + data);
+        }
+        return data;
     }
 
     private static int toInt(Object raw,String path) {
@@ -166,22 +211,6 @@ public final class GuiSettings {
         }
     }
 
-    private static Material parseMaterial(String raw,String path) {
-        if (raw == null || raw.trim().isEmpty()) {
-            throw new ConfigException(path + " 不能为空");
-        }
-        Material material = Material.matchMaterial(raw.trim());
-        if (material == null || isAirMaterial(material)) {
-            throw new ConfigException(path + " 不是有效物品材质：" + raw);
-        }
-        return material;
-    }
-
-    private static boolean isAirMaterial(Material material) {
-        String name = material.name();
-        return "AIR".equals(name) || "CAVE_AIR".equals(name) || "VOID_AIR".equals(name);
-    }
-
     public int getSize() {
         return size;
     }
@@ -194,8 +223,12 @@ public final class GuiSettings {
         return fillerEnabled;
     }
 
-    public Material getFillerMaterial() {
-        return fillerMaterial;
+    public String getFillerMaterialName() {
+        return fillerMaterialName;
+    }
+
+    public int getFillerData() {
+        return fillerData;
     }
 
     public String getFillerName() {
@@ -220,6 +253,10 @@ public final class GuiSettings {
 
     public int getClaimSlot() {
         return claimSlot;
+    }
+
+    public int getBackSlot() {
+        return backSlot;
     }
 
     public List<Integer> getCycleSlots() {

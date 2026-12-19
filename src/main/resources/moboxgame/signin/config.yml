@@ -50,6 +50,7 @@ rewards:
   base:
     enabled: true
     display-name: "每日基础奖励"
+    # 图标材质和旧版 data 由 Menu 的 IconSpec 统一适配；可选 icon-data。
     icon: "CHEST"
     # 奖励物品列表；material 使用 Spigot/Paper 现代 Material 名称，
     # 例如 DIAMOND、IRON_INGOT，也支持 minecraft:diamond 写法。
@@ -184,7 +185,7 @@ rewards:
       display-name: "三十日里程碑"
       icon: "BEACON"
       items:
-        - material: "NETHERITE_INGOT"
+        - material: "NETHER_STAR"
           amount: 1
           name: "&d三十日里程碑礼包"
       commands: []
@@ -197,13 +198,15 @@ gui:
   size: 54
   # 菜单标题，支持 & 颜色代码和 {player}、{viewer} 占位符。
   title: "&b每日签到 &8- &f{player}"
-  # 空白槽位填充物
+  # 空白槽位填充物。material/data 交给 MoBoxGame-Menu 统一做 1.8.8/26.3 适配。
   filler:
     enabled: true
-    material: "GRAY_STAINED_GLASS_PANE"
+    material: "STAINED_GLASS_PANE"
+    data: 7
     name: " "
   # 各功能物品槽位与周期/里程碑奖励槽位。
   # 所有槽位必须在 0 到 size-1 之间且不能重复。
+  # back-button 可填 -1 关闭返回按钮；默认 45 由 MenuAction.back 处理返回/关闭。
   # cycle 槽位数量必须不少于 rewards.cycle-length；
   # milestones 槽位数量必须不少于已启用的里程碑数量。
   slots:
@@ -212,5 +215,6 @@ gui:
     streak: 0
     total: 8
     claim-button: 49
+    back-button: 45
     cycle: [10, 11, 12, 13, 14, 15, 16]
     milestones: [28, 29, 30]

@@ -56,6 +56,9 @@ public final class SigninAdminCommand implements CommandExecutor,TabCompleter {
             if (plugin.reloadPluginConfig()) {
                 plugin.send(sender,"general.reload-success",Collections.<String,Object>emptyMap());
                 plugin.send(sender,"general.reload-note",Collections.<String,Object>emptyMap());
+                if (!plugin.isMenuAvailable()) {
+                    plugin.send(sender,"menu.unavailable",Collections.<String,Object>emptyMap());
+                }
             } else {
                 plugin.send(sender,"general.reload-failed",Collections.<String,Object>emptyMap());
             }

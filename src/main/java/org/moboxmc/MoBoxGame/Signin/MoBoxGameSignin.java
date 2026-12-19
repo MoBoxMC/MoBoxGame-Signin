@@ -23,14 +23,14 @@ import org.moboxmc.MoBoxGame.Signin.Database.SigninRepository;
 import org.moboxmc.MoBoxGame.Signin.Database.SqliteDriverLoader;
 import org.moboxmc.MoBoxGame.Signin.Integration.RuntimeBridge;
 import org.moboxmc.MoBoxGame.Signin.Integration.RuntimeBridgeLoader;
-import org.moboxmc.MoBoxGame.Signin.Listener.SigninMenuListener;
+import org.moboxmc.MoBoxGame.Signin.Integration.SigninMenuBridge;
+import org.moboxmc.MoBoxGame.Signin.Integration.SigninMenuBridgeLoader;
 import org.moboxmc.MoBoxGame.Signin.Menu.SigninMenuService;
 import org.moboxmc.MoBoxGame.Signin.Service.ClaimService;
 import org.moboxmc.MoBoxGame.Signin.Service.DatabaseExecutor;
 import org.moboxmc.MoBoxGame.Signin.Service.RewardDeliveryService;
 import org.moboxmc.MoBoxGame.Signin.Service.StatusService;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -98,14 +98,14 @@ public final class MoBoxGameSignin extends JavaPlugin {
                     });
             RewardDeliveryService deliveryService = new RewardDeliveryService(runtimeBridge);
             this.claimService = new ClaimService(this,repository,databaseExecutor,deliveryService);
-            this.menuService = new SigninMenuService(this,repository,databaseExecutor);
+            SigninMenuBridge menuBridge = SigninMenuBridgeLoader.load(this);
+            this.menuService = new SigninMenuService(this,repository,databaseExecutor,menuBridge);
             this.statusService = new StatusService(this);
 
             SigninCommand signinCommand = new SigninCommand(this,statusService);
             SigninAdminCommand adminCommand = new SigninAdminCommand(this,statusService);
             registerCommand("signin",signinCommand,signinCommand);
             registerCommand("signinadmin",adminCommand,adminCommand);
-            getServer().getPluginManager().registerEvents(new SigninMenuListener(this),this);
             getServer().getServicesManager().register(SigninApi.class,apiService,this,ServicePriority.Normal);
             apiRegistered = true;
             apiService.setReady(true);
@@ -120,6 +120,9 @@ public final class MoBoxGameSignin extends JavaPlugin {
                 runtimeBridge.info("已接入 MoBoxGame-Lib 日志与全局消息前缀");
             } else {
                 runtimeBridge.info("未检测到 MoBoxGame-Lib，使用本地日志与消息前缀");
+            }
+            if (!menuService.isMenuAvailable()) {
+                runtimeBridge.warn("签到 GUI 已禁用：" + menuService.getUnavailableReason());
             }
         } catch (Throwable throwable) {
             getLogger().log(Level.SEVERE,"MoBoxGame-Signin 初始化失败",throwable);
@@ -141,6 +144,10 @@ public final class MoBoxGameSignin extends JavaPlugin {
 
     private void cleanupResources() {
         ready = false;
+        if (menuService != null) {
+            menuService.shutdown();
+            menuService = null;
+        }
         if (apiService != null) {
             apiService.setReady(false);
         }
@@ -198,6 +205,9 @@ public final class MoBoxGameSignin extends JavaPlugin {
             MessageBundle newMessages = MessageBundle.load(messagesPath);
             this.settings = newSettings;
             this.messageBundle = newMessages;
+            if (menuService != null && !menuService.reloadMenuRegistration()) {
+                runtimeBridge.warn("签到配置已重载，但 MenuProvider 重新注册失败，GUI 暂时不可用");
+            }
             runtimeBridge.info("MoBoxGame-Signin 配置、奖励与消息已重新加载，周期 "
                     + newSettings.getRewards().getCycleLength() + " 天，里程碑 "
                     + newSettings.getRewards().getEnabledMilestoneDays().size() + " 个");
@@ -309,6 +319,10 @@ public final class MoBoxGameSignin extends JavaPlugin {
 
     public SigninMenuService getMenuService() {
         return menuService;
+    }
+
+    public boolean isMenuAvailable() {
+        return menuService != null && menuService.isMenuAvailable();
     }
 
     public boolean isReady() {
