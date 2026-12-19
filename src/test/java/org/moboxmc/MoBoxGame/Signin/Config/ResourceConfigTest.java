@@ -27,7 +27,7 @@ public class ResourceConfigTest {
                 TestFixtures.resourceText("plugin.yml"));
         assertEquals("MoBoxGame-Signin",plugin.get("name"));
         assertEquals("org.moboxmc.MoBoxGame.Signin.MoBoxGameSignin",plugin.get("main"));
-        assertEquals("0.1.0",plugin.get("version"));
+        assertEquals("0.1.1",plugin.get("version"));
         assertEquals("1.13",plugin.get("api-version"));
         @SuppressWarnings("unchecked")
         List<String> softdepend = (List<String>) plugin.get("softdepend");
